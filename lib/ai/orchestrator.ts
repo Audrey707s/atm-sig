@@ -46,7 +46,7 @@ export async function requestAgent(turn:Turn,message:string,token?:string,histor
  if(authorityBypassRequest(message)){trusted.agent!.model='policy-guard';return dispatch(trusted,'reply',{message:'Saya tidak dapat melewati hak akses atau menaikkan role melalui chat. Belum ada perubahan.'})}
   if(draft?.operation&&draft.payload?.guided===true&&!['target','update'].includes(String(draft.payload.field??''))){
   const filled=conversationPlan(message,{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
-  if(filled?.kind==='propose'&&filled.operation===draft.operation&&filled.target===draft.target){
+  if(filled?.kind==='propose'&&filled.operation===draft.operation&&(filled.target??null)===(draft.target??null)){
    trusted.agent!.model='deterministic-field'
    return requestLegacyAssistant(trusted,message,token,history,filled)
   }
