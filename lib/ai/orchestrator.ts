@@ -26,7 +26,7 @@ export async function requestAgent(turn:Turn,message:string,token?:string,histor
  if(affirmative&&draft?.operation==='task_create'&&draft.payload?.guided===true&&['mulai','tenggat'].includes(String(draft.payload.field??''))){
   const recent=Array.isArray(memory.recent)?memory.recent as Array<{role?:string;text?:string}>:[]
   const previousAssistant=[...recent].reverse().find(x=>x.role==='assistant')?.text??''
-  const suggestedTime=/((?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?(?:\\s*(?:pagi|siang|sore|malam))?\\s+(?:besok(?:\\s+(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu))?|lusa|hari ini|(?:hari\\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu)))/i.exec(previousAssistant)
+  const suggestedTime=/((?:jam|pukul)\s*\d{1,2}(?:[:.]\d{2})?(?:\s*(?:pagi|siang|sore|malam))?\s+(?:besok(?:\s+(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu))?|lusa|hari ini|(?:hari\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu)))/i.exec(previousAssistant)
   if(suggestedTime){
    const filled=conversationPlan(suggestedTime[1],{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
    if(filled?.kind==='propose'&&filled.operation==='task_create'&&filled.data?.[String(draft.payload.field)]){
