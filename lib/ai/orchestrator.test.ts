@@ -36,6 +36,12 @@ it('does not treat yes as confirmation while task title is still missing',async(
  expect(m.dispatch).not.toHaveBeenCalledWith(expect.anything(),'confirm',expect.anything(),expect.anything())
  expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-guided-affirmative'})}),'ya',undefined,undefined,expect.objectContaining({operation:'task_create',data:{mulai:'2026-11-30 12:00'}}))
 })
+it('keeps null-target task creation drafts active for date and deadline corrections',async()=>{
+ m.rpc.mockResolvedValueOnce({data:{lease:'lease',memory:{draft:{operation:'task_create',target:null,payload:{guided:true,field:'tenggat',data:{judul:'meet audrey',mulai:'2026-11-30 16:30'}}}}},error:null})
+ await requestAgent({...turn,channel:'whatsapp'},'jam 5 sore besok')
+ expect(m.plan).not.toHaveBeenCalled()
+ expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-field'})}),'jam 5 sore besok',undefined,undefined,expect.objectContaining({operation:'task_create',data:{judul:'meet audrey',mulai:'2026-11-30 16:30',tenggat:'jam 5 sore besok'}}))
+})
 it('does not plan or execute a finalized replay',async()=>{
  m.rpc.mockResolvedValueOnce({data:{cached:{ok:true,message:'verified result'}},error:null})
  expect(await requestAgent(turn,'ulang')).toEqual({ok:true,message:'verified result',duplicate:true})
