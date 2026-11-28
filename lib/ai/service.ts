@@ -34,7 +34,7 @@ export async function requestLegacyAssistant(turn:Turn,message:string,token?:str
  if(draftError)throw new Error('Conversation state unavailable')
  const validDraft=stored&&Date.parse(stored.expires_at)>Date.now()&&(stored.conversation_id??null)===(turn.threadId??null)&&(turn.channel==='web'||(stored.phone===turn.phone&&stored.linked_at===turn.linkedAt))
  const draft:GuidedDraft|null=validDraft&&stored.payload?.guided?stored as GuidedDraft:validDraft&&stored.operation&&Array.isArray(stored.payload?.choices)&&!/^(?:(?:pilih|nomor|no\.?|yang)\s+)?[1-9]\d?$/i.test(message.trim())?{operation:stored.operation,payload:{guided:true,field:'target',data:stored.payload.data??{},intentField:stored.payload.intentField}}:null
- if(/^(ya|iya|konfirmasi|simpan(?: sekarang)?|oke simpan)$/i.test(message.trim())&&!['aktif','wajib','selesai','keputusan'].includes(draft?.payload.field??'')){
+ if(/^(?:y+a+|iy+a+|konfirmasi|simpan(?: sekarang)?|oke simpan)$/i.test(message.trim())&&!['aktif','wajib','selesai','keputusan'].includes(draft?.payload.field??'')){
   if(draft)return dispatch(turn,'propose',{operation:draft.operation,field:draft.payload.intentField??(draft.payload.field==='target'||draft.payload.field==='update'?undefined:draft.payload.field),target:draft.target??undefined,data:draft.payload.data??{},pic:draft.payload.pic??undefined,exact:draft.payload.exact??undefined,context:!draft.target})
   return dispatch(turn,'confirm',{},token)
  }
