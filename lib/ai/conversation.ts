@@ -70,7 +70,7 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
  const option=/^(?:pilih\s+)?([1-9]\d?)$/i.exec(text)
  const chosen=option?options[Number(option[1])-1]:options.find(o=>o.label.toLowerCase()===text.toLowerCase()||o.value.toLowerCase()===text.toLowerCase())
  if(chosen)return {[field]:chosen.value}
- if(['mulai','tenggat'].includes(field)&&draft.operation==='task_create'&&/^\\s*(?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s+/.test(text))return {[field]:text}
+ if(!['aktif','selesai','wajib','keputusan'].includes(field)&&/^(?:y+a+|iy+a+|oke|ok|siap|betul|benar|konfirmasi|setuju|iy+aa+|y+aa+)$/i.test(text))return {}\n if(field==='judul'){const title=text.replace(/^(?:ya[, ]*)?(?:judul(?:nya)?|nama(?: tugas| task)?(?:nya)?)\\s*(?::|adalah)?\\s*/i,'').trim().replace(/^[\"'“”]|[\"'“”]$/g,'').trim();return title?{judul:title}:{}}\n if(['mulai','tenggat'].includes(field)&&draft.operation==='task_create'&&/^\\s*(?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s+/.test(text))return {[field]:text}
  if(field==='mulai'&&draft.operation==='task_create'){
   const range=/^(.*?)\s+(?:sampai|hingga|s\/d|sd)\s+(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?$/i.exec(text)
   if(range){
