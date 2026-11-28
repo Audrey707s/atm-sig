@@ -23,16 +23,22 @@ export async function requestAgent(turn:Turn,message:string,token?:string,histor
  // answer accepts only that value; it must not erase the guided task draft.
  const affirmative=/^(?:y+a+|iy+a+|oke|ok|siap|betul|benar|konfirmasi|setuju)$/i.test(message.trim())
  const draft=memory.draft
- if(affirmative&&draft?.operation==='task_create'&&draft.payload?.guided===true&&['mulai','tenggat'].includes(String(draft.payload.field??''))){
-  const recent=Array.isArray(memory.recent)?memory.recent as Array<{role?:string;text?:string}>:[]
-  const previousAssistant=[...recent].reverse().find(x=>x.role==='assistant')?.text??''
-  const suggestedTime=/((?:jam|pukul)\s*\d{1,2}(?:[:.]\d{2})?(?:\s*(?:pagi|siang|sore|malam))?\s+(?:besok(?:\s+(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu))?|lusa|hari ini|(?:hari\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu)))/i.exec(previousAssistant)
-  if(suggestedTime){
-   const filled=conversationPlan(suggestedTime[1],{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
-   if(filled?.kind==='propose'&&filled.operation==='task_create'&&filled.data?.[String(draft.payload.field)]){
-    trusted.agent!.model='deterministic-task-date-confirmation'
-    return requestLegacyAssistant(trusted,message,token,history,filled)
-   }
+ // "Ya" during a guided creation is an answer to the current question, never
+ // a commit token. Re-propose the saved fields so the SQL guide asks only
+ // for the still-missing field and cannot consume a stale confirmation.
+ if(affirmative&&draft?.operation==='task_create'&&draft.payload?.guided===true){
+  let prepared:Plan|null=null
+  const field=String(draft.payload.field??'')
+  if(['mulai','tenggat'].includes(field)){
+   const recent=Array.isArray(memory.recent)?memory.recent as Array<{role?:string;text?:string}>:[]
+   const previousAssistant=[...recent].reverse().find(x=>x.role==='assistant')?.text??''
+   const suggestedTime=/((?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?(?:\\s*(?:pagi|siang|sore|malam))?\\s+(?:besok(?:\\s+(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu))?|lusa|hari ini|(?:hari\\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu)))/i.exec(previousAssistant)
+   if(suggestedTime)prepared=conversationPlan(suggestedTime[1],{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
+  }
+  if(!prepared)prepared=conversationPlan(message,{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
+  if(prepared?.kind==='propose'&&prepared.operation==='task_create'){
+   trusted.agent!.model='deterministic-guided-affirmative'
+   return requestLegacyAssistant(trusted,message,token,history,prepared)
   }
  }
  // Explicit confirmation/cancellation/selection are not interpreted by a probabilistic model.
