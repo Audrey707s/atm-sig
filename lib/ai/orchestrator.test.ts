@@ -27,7 +27,14 @@ it('uses the last assistant-suggested date when the user confirms a guided task 
  m.rpc.mockResolvedValueOnce({data:{lease:'lease',memory:{draft:{operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet Pak Huda'}}},recent:[{role:'assistant',text:'Apakah Anda ingin membuat tugas baru dengan waktu mulai jam 13.00 besok Senin?'}]}},error:null})
  await requestAgent({...turn,channel:'whatsapp'},'IYAAAA')
  expect(m.plan).not.toHaveBeenCalled()
- expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-task-date-confirmation'})}),'IYAAAA',undefined,undefined,expect.objectContaining({operation:'task_create',data:{judul:'Meet Pak Huda',mulai:'jam 13.00 besok Senin'}}))
+ expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-guided-affirmative'})}),'IYAAAA',undefined,undefined,expect.objectContaining({operation:'task_create',data:{judul:'Meet Pak Huda',mulai:'jam 13.00 besok Senin'}}))
+})
+it('does not treat yes as confirmation while task title is still missing',async()=>{
+ m.rpc.mockResolvedValueOnce({data:{lease:'lease',memory:{draft:{operation:'task_create',payload:{guided:true,field:'judul',data:{mulai:'2026-11-30 12:00'}}}}},error:null})
+ await requestAgent({...turn,channel:'whatsapp'},'ya')
+ expect(m.plan).not.toHaveBeenCalled()
+ expect(m.dispatch).not.toHaveBeenCalledWith(expect.anything(),'confirm',expect.anything(),expect.anything())
+ expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-guided-affirmative'})}),'ya',undefined,undefined,expect.objectContaining({operation:'task_create',data:{mulai:'2026-11-30 12:00'}}))
 })
 it('does not plan or execute a finalized replay',async()=>{
  m.rpc.mockResolvedValueOnce({data:{cached:{ok:true,message:'verified result'}},error:null})
