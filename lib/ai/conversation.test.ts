@@ -28,6 +28,12 @@ describe('ordinary Indonesian conversations',()=>{
   const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet with audreyy'}}}
   expect(conversationPlan('Besok Senin jam 4.30 sore sampai jam 7 sore',draft)).toMatchObject({operation:'task_create',data:{judul:'Meet with audreyy',mulai:'Besok Senin jam 4.30 sore',tenggat:'Besok Senin jam 7 sore'}})
  })
+ it('keeps affirmative replies out of title fields and extracts labeled titles',()=>{
+  const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'judul',data:{mulai:'2026-11-30 12:00'}}}
+  expect(conversationPlan('ya',draft)).toMatchObject({operation:'task_create',data:{mulai:'2026-11-30 12:00'}})
+  expect(conversationPlan('ya, nama tugasnya meet bu mita',draft)).toMatchObject({operation:'task_create',data:{judul:'meet bu mita',mulai:'2026-11-30 12:00'}})
+  expect(conversationPlan('"meet bu mita"',draft)).toMatchObject({operation:'task_create',data:{judul:'meet bu mita',mulai:'2026-11-30 12:00'}})
+ })
  it('accepts 24-hour time-first date answers and does not treat yes as a date',()=>{
   const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet Pak Huda'}}}
   expect(conversationPlan('jam 13.00 besok Senin',draft)).toMatchObject({data:{judul:'Meet Pak Huda',mulai:'jam 13.00 besok Senin'}})
