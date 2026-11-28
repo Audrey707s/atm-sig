@@ -38,8 +38,7 @@ export async function requestAgent(turn:Turn,message:string,token?:string,histor
  // Explicit confirmation/cancellation/selection are not interpreted by a probabilistic model.
  if(containsAssistantSecret(message)||/^(?:batal|y+a+|iy+a+|konfirmasi|simpan(?: sekarang)?|oke simpan|(?:(?:pilih|nomor|no\.?|yang)\s+)?[1-9]\d?|lanjut|berikutnya|selanjutnya|halaman berikutnya|tampilkan berikutnya)$/i.test(message.trim()))return requestLegacyAssistant(trusted,message,token,history)
  if(authorityBypassRequest(message)){trusted.agent!.model='policy-guard';return dispatch(trusted,'reply',{message:'Saya tidak dapat melewati hak akses atau menaikkan role melalui chat. Belum ada perubahan.'})}
- const draft=memory.draft
- if(draft?.operation&&draft.payload?.guided===true&&!['target','update'].includes(String(draft.payload.field??''))){
+  if(draft?.operation&&draft.payload?.guided===true&&!['target','update'].includes(String(draft.payload.field??''))){
   const filled=conversationPlan(message,{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
   if(filled?.kind==='propose'&&filled.operation===draft.operation&&filled.target===draft.target){
    trusted.agent!.model='deterministic-field'
