@@ -68,7 +68,7 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
  const option=/^(?:pilih\s+)?([1-9]\d?)$/i.exec(text)
  const chosen=option?options[Number(option[1])-1]:options.find(o=>o.label.toLowerCase()===text.toLowerCase()||o.value.toLowerCase()===text.toLowerCase())
  if(chosen)return {[field]:chosen.value}
- if(field==='update'){
+ if(field==='mulai'&&draft.operation==='task_create'){\n  const range=/^(.*?)\\s+(?:sampai|hingga|s\\/d|sd)\\s+(?:jam|pukul)\\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\\s*(pagi|siang|sore|malam)?$/i.exec(text)\n  if(range){\n   const datePart=range[1].replace(/\\s+(?:jam|pukul)\\s+[0-9]{1,2}(?:[:.][0-9]{2})?\\s*(?:pagi|siang|sore|malam)?$/i,'').trim()\n   const endTime=`jam ${range[2]}${range[3]?'.'+range[3]:''}${range[4]?' '+range[4]:''}`\n   return {mulai:range[1].trim(),tenggat:`${datePart} ${endTime}`.trim()}\n  }\n }\n if(field==='update'){
   const patch=/^(judul|nama|status|prioritas|mulai|tenggat|pic|kategori|seksi|aktif|tipe|induk|frekuensi|hari)(?:-?nya)?(?:\s+(?:jadi|menjadi|ke|adalah))?\s+(.+)$/i.exec(text)
   return patch?{[patch[1].toLowerCase()]:normalizeTaskReference(patch[2]).text}:{}
  }
