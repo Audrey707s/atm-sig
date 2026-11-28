@@ -70,7 +70,8 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
  const option=/^(?:pilih\s+)?([1-9]\d?)$/i.exec(text)
  const chosen=option?options[Number(option[1])-1]:options.find(o=>o.label.toLowerCase()===text.toLowerCase()||o.value.toLowerCase()===text.toLowerCase())
  if(chosen)return {[field]:chosen.value}
- if(['mulai','tenggat'].includes(field)&&draft.operation==='task_create'&&/^\\s*(?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s+/.test(text))return {[field]:text}\n if(field==='mulai'&&draft.operation==='task_create'){
+ if(['mulai','tenggat'].includes(field)&&draft.operation==='task_create'&&/^\\s*(?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s+/.test(text))return {[field]:text}
+ if(field==='mulai'&&draft.operation==='task_create'){
   const range=/^(.*?)\s+(?:sampai|hingga|s\/d|sd)\s+(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?$/i.exec(text)
   if(range){
    const datePart=range[1].replace(/\s+(?:jam|pukul)\s+[0-9]{1,2}(?:[:.][0-9]{2})?\s*(?:pagi|siang|sore|malam)?$/i,'').trim()
@@ -78,7 +79,8 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
    return {mulai:range[1].trim(),tenggat:`${datePart} ${endTime}`.trim()}
   }
  }
- if(['mulai','tenggat'].includes(field)&&/^(?:ya+|iya+|y+a+|oke|ok|siap|betul|benar|konfirmasi|setuju|iy+aa+|y+aa+)$/i.test(text))return {}\n if(field==='update'){
+ if(['mulai','tenggat'].includes(field)&&/^(?:ya+|iya+|y+a+|oke|ok|siap|betul|benar|konfirmasi|setuju|iy+aa+|y+aa+)$/i.test(text))return {}
+ if(field==='update'){
   const patch=/^(judul|nama|status|prioritas|mulai|tenggat|pic|kategori|seksi|aktif|tipe|induk|frekuensi|hari)(?:-?nya)?(?:\s+(?:jadi|menjadi|ke|adalah))?\s+(.+)$/i.exec(text)
   return patch?{[patch[1].toLowerCase()]:normalizeTaskReference(patch[2]).text}:{}
  }
@@ -111,7 +113,8 @@ export function conversationPlan(message:string,draft?:GuidedDraft|null):Plan|nu
  const data=draft.payload.data??{},field=draft.payload.field??''
  const intentField=draft.payload.intentField??(field==='update'||field==='target'?undefined:field)
  if(spoken&&spoken.kind!=='propose'&&!/^(?:lihat|liat|buka|bukain|cek|cari|carikan|tampilkan|tunjukkan|tunjukin|menu|bantuan|cara|bagaimana|gimana)\b|^(?:tugas|task)\s+(?:saya|aku|tim)\b/i.test(clean(message)))spoken=null
- if(draft.operation.startsWith('task_')&&/^(?:judul|nama(?: tugas| task)?|pic(?:-?nya)?)\s*:/i.test(message)&&/[,;\n]\s*(?:pic|penanggung jawab|judul|nama)/i.test(message))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
+ if(draft.operation.startsWith('task_')&&/^(?:judul|nama(?: tugas| task)?|pic(?:-?nya)?)\s*:/i.test(message)&&/[,;
+]\s*(?:pic|penanggung jawab|judul|nama)/i.test(message))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
  const reference=/^(?:tugas|task)(?:\s+berjudul)?\s+(.+)$/i.exec(clean(message))
  if(reference&&['task_create','template_create'].includes(draft.operation)&&field==='judul'){const title=ref(message);return {kind:'propose',operation:draft.operation,data:{...data,judul:title.target,...(title.pic?{pic:title.pic}:{})}}}
  if(reference&&spoken?.kind!=='propose'&&(field==='target'||/berjudul|[\"“”']/i.test(message)))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
