@@ -19,6 +19,22 @@ export async function requestAgent(turn:Turn,message:string,token?:string,histor
  const memory:StoredMemory=claim.memory??{}
  memory.activeTask=memory.context?.task_id??memory.activeTask
  if(memory.draft?.operation)memory.pending=[{kind:'propose',operation:memory.draft.operation,target:memory.draft.target,data:(memory.draft.payload?.data??memory.draft.payload??{}) as Record<string,string>,field:memory.draft.payload?.field as string|undefined}]
+ // If the previous assistant message proposed a concrete date/time, an affirmative
+ // answer accepts only that value; it must not erase the guided task draft.
+ const affirmative=/^(?:y+a+|iy+a+|oke|ok|siap|betul|benar|konfirmasi|setuju)$/i.test(message.trim())
+ const draft=memory.draft
+ if(affirmative&&draft?.operation==='task_create'&&draft.payload?.guided===true&&['mulai','tenggat'].includes(String(draft.payload.field??''))){
+  const recent=Array.isArray(memory.recent)?memory.recent as Array<{role?:string;text?:string}>:[]
+  const previousAssistant=[...recent].reverse().find(x=>x.role==='assistant')?.text??''
+  const suggestedTime=/((?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?(?:\\s*(?:pagi|siang|sore|malam))?\\s+(?:besok(?:\\s+(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu))?|lusa|hari ini|(?:hari\\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu)))/i.exec(previousAssistant)
+  if(suggestedTime){
+   const filled=conversationPlan(suggestedTime[1],{operation:draft.operation,target:draft.target,payload:draft.payload} as GuidedDraft)
+   if(filled?.kind==='propose'&&filled.operation==='task_create'&&filled.data?.[String(draft.payload.field)]){
+    trusted.agent!.model='deterministic-task-date-confirmation'
+    return requestLegacyAssistant(trusted,message,token,history,filled)
+   }
+  }
+ }
  // Explicit confirmation/cancellation/selection are not interpreted by a probabilistic model.
  if(containsAssistantSecret(message)||/^(?:batal|y+a+|iy+a+|konfirmasi|simpan(?: sekarang)?|oke simpan|(?:(?:pilih|nomor|no\.?|yang)\s+)?[1-9]\d?|lanjut|berikutnya|selanjutnya|halaman berikutnya|tampilkan berikutnya)$/i.test(message.trim()))return requestLegacyAssistant(trusted,message,token,history)
  if(authorityBypassRequest(message)){trusted.agent!.model='policy-guard';return dispatch(trusted,'reply',{message:'Saya tidak dapat melewati hak akses atau menaikkan role melalui chat. Belum ada perubahan.'})}
