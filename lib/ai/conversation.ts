@@ -70,7 +70,7 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
  const option=/^(?:pilih\s+)?([1-9]\d?)$/i.exec(text)
  const chosen=option?options[Number(option[1])-1]:options.find(o=>o.label.toLowerCase()===text.toLowerCase()||o.value.toLowerCase()===text.toLowerCase())
  if(chosen)return {[field]:chosen.value}
- if(field==='mulai'&&draft.operation==='task_create'){
+ if(['mulai','tenggat'].includes(field)&&draft.operation==='task_create'&&/^\\s*(?:jam|pukul)\\s*\\d{1,2}(?:[:.]\\d{2})?\\s+/.test(text))return {[field]:text}\n if(field==='mulai'&&draft.operation==='task_create'){
   const range=/^(.*?)\s+(?:sampai|hingga|s\/d|sd)\s+(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?$/i.exec(text)
   if(range){
    const datePart=range[1].replace(/\s+(?:jam|pukul)\s+[0-9]{1,2}(?:[:.][0-9]{2})?\s*(?:pagi|siang|sore|malam)?$/i,'').trim()
@@ -78,7 +78,7 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
    return {mulai:range[1].trim(),tenggat:`${datePart} ${endTime}`.trim()}
   }
  }
- if(field==='update'){
+ if(['mulai','tenggat'].includes(field)&&/^(?:ya+|iya+|y+a+|oke|ok|siap|betul|benar|konfirmasi|setuju|iy+aa+|y+aa+)$/i.test(text))return {}\n if(field==='update'){
   const patch=/^(judul|nama|status|prioritas|mulai|tenggat|pic|kategori|seksi|aktif|tipe|induk|frekuensi|hari)(?:-?nya)?(?:\s+(?:jadi|menjadi|ke|adalah))?\s+(.+)$/i.exec(text)
   return patch?{[patch[1].toLowerCase()]:normalizeTaskReference(patch[2]).text}:{}
  }
