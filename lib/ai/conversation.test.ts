@@ -37,6 +37,7 @@ describe('ordinary Indonesian conversations',()=>{
  it('accepts 24-hour time-first date answers and does not treat yes as a date',()=>{
   const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet Pak Huda'}}}
   expect(conversationPlan('jam 13.00 besok Senin',draft)).toMatchObject({data:{judul:'Meet Pak Huda',mulai:'jam 13.00 besok Senin'}})
+  expect(conversationPlan('jam 12 siang besok Senin',draft)).toMatchObject({data:{judul:'Meet Pak Huda',mulai:'jam 12 siang besok Senin'}})
   expect(conversationPlan('IYAAAA',draft)).toMatchObject({data:{judul:'Meet Pak Huda'}})
  })
  it('accepts ordinary recurrence answers and numbered field options',()=>{
