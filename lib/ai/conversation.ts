@@ -113,8 +113,7 @@ export function conversationPlan(message:string,draft?:GuidedDraft|null):Plan|nu
  const data=draft.payload.data??{},field=draft.payload.field??''
  const intentField=draft.payload.intentField??(field==='update'||field==='target'?undefined:field)
  if(spoken&&spoken.kind!=='propose'&&!/^(?:lihat|liat|buka|bukain|cek|cari|carikan|tampilkan|tunjukkan|tunjukin|menu|bantuan|cara|bagaimana|gimana)\b|^(?:tugas|task)\s+(?:saya|aku|tim)\b/i.test(clean(message)))spoken=null
- if(draft.operation.startsWith('task_')&&/^(?:judul|nama(?: tugas| task)?|pic(?:-?nya)?)\s*:/i.test(message)&&/[,;
-]\s*(?:pic|penanggung jawab|judul|nama)/i.test(message))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
+ if(draft.operation.startsWith('task_')&&/^(?:judul|nama(?: tugas| task)?|pic(?:-?nya)?)\s*:/i.test(message)&&/[,;\n]\s*(?:pic|penanggung jawab|judul|nama)/i.test(message))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
  const reference=/^(?:tugas|task)(?:\s+berjudul)?\s+(.+)$/i.exec(clean(message))
  if(reference&&['task_create','template_create'].includes(draft.operation)&&field==='judul'){const title=ref(message);return {kind:'propose',operation:draft.operation,data:{...data,judul:title.target,...(title.pic?{pic:title.pic}:{})}}}
  if(reference&&spoken?.kind!=='propose'&&(field==='target'||/berjudul|[\"“”']/i.test(message)))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
