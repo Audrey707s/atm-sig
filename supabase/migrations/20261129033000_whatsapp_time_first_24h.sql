@@ -18,18 +18,18 @@ declare
  weekday_text text;
  meridiem text;
 begin
- value:=regexp_replace(value,'^(mulai|tenggat|deadline|tanggal|mulainya|tenggatnya)(\s+tanggal)?\s+','','i');
- value:=regexp_replace(value,'\s+wib$','','i');
- if value ~ '^\d{4}-\d{2}-\d{2}[ t]\d{2}:\d{2}$' then
+ value:=regexp_replace(value,'^(mulai|tenggat|deadline|tanggal|mulainya|tenggatnya)([[:space:]]+tanggal)?[[:space:]]+','','i');
+ value:=regexp_replace(value,'[[:space:]]+wib$','','i');
+ if value ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ t][0-9]{2}:[0-9]{2}$' then
   begin perform replace(value,'t',' ')::timestamp; return replace(value,'t',' '); exception when others then return null; end;
  end if;
 
  -- Accept both "besok jam 13.00" and "jam 13.00 besok Senin".
- m:=regexp_match(value,'^(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?\s+(.+)$');
+ m:=regexp_match(value,'^(?:jam|pukul)[[:space:]]*([0-9]{1,2})(?:[:.]([0-9]{2}))?[[:space:]]*(pagi|siang|sore|malam)?[[:space:]]+(.+)$');
  if m is not null then
   hour:=m[1]::integer; minute:=coalesce(m[2],'0')::integer; meridiem:=m[3]; date_text:=btrim(m[4]);
  else
-  m:=regexp_match(value,'^(.*?)\s+(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?$');
+  m:=regexp_match(value,'^(.*?)[[:space:]]+(?:jam|pukul)[[:space:]]*([0-9]{1,2})(?:[:.]([0-9]{2}))?[[:space:]]*(pagi|siang|sore|malam)?$');
   if m is null then return null; end if;
   date_text:=btrim(m[1]); hour:=m[2]::integer; minute:=coalesce(m[3],'0')::integer; meridiem:=m[4];
  end if;
@@ -56,7 +56,7 @@ begin
   day:=today;
  elsif date_text='lusa' then
   day:=today+2;
- elsif date_text ~ '^\d{4}-\d{2}-\d{2}$' then
+ elsif date_text ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
   begin day:=date_text::date; exception when others then return null; end;
  elsif weekday_text is not null then
   weekday_no:=case weekday_text when 'senin' then 1 when 'selasa' then 2 when 'rabu' then 3 when 'kamis' then 4 when 'jumat' then 5 when 'sabtu' then 6 else 0 end;
@@ -64,7 +64,7 @@ begin
   day:=today+((weekday_no-current_dow+7)%7);
   if day<=today then day:=day+7; end if;
  else
-  m:=regexp_match(date_text,'^([0-9]{1,2})\s+(jan|januari|feb|februari|mar|maret|apr|april|mei|may|jun|juni|jul|juli|agu|agustus|ags|sep|september|okt|oktober|nov|november|des|desember)\s+([0-9]{4})$');
+  m:=regexp_match(date_text,'^([0-9]{1,2})[[:space:]]+(jan|januari|feb|februari|mar|maret|apr|april|mei|may|jun|juni|jul|juli|agu|agustus|ags|sep|september|okt|oktober|nov|november|des|desember)[[:space:]]+([0-9]{4})$');
   if m is null then return null; end if;
   month_text:=m[2];
   month_no:=case month_text
