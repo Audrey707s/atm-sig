@@ -71,9 +71,9 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
  const chosen=option?options[Number(option[1])-1]:options.find(o=>o.label.toLowerCase()===text.toLowerCase()||o.value.toLowerCase()===text.toLowerCase())
  if(chosen)return {[field]:chosen.value}
  if(field==='mulai'&&draft.operation==='task_create'){
-  const range=/^(.*?)\\s+(?:sampai|hingga|s\\/d|sd)\\s+(?:jam|pukul)\\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\\s*(pagi|siang|sore|malam)?$/i.exec(text)
+  const range=/^(.*?)\s+(?:sampai|hingga|s\/d|sd)\s+(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?$/i.exec(text)
   if(range){
-   const datePart=range[1].replace(/\\s+(?:jam|pukul)\\s+[0-9]{1,2}(?:[:.][0-9]{2})?\\s*(?:pagi|siang|sore|malam)?$/i,'').trim()
+   const datePart=range[1].replace(/\s+(?:jam|pukul)\s+[0-9]{1,2}(?:[:.][0-9]{2})?\s*(?:pagi|siang|sore|malam)?$/i,'').trim()
    const endTime=`jam ${range[2]}${range[3]?'.'+range[3]:''}${range[4]?' '+range[4]:''}`
    return {mulai:range[1].trim(),tenggat:`${datePart} ${endTime}`.trim()}
   }
