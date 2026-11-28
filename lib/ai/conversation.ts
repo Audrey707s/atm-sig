@@ -23,7 +23,7 @@ export function spokenPlan(message:string):Plan|null {
  const recurring=/^(?:buat(?:kan)?|tambah(?:kan)?)\s+(?:tugas|task)\s+(?:berulang|rutin|recurring)\s*(.*)$/i.exec(text)
  const creation=/^(?:buat(?:kan)?|tambah(?:kan)?)\s+(?:tugas|task)(?:\s+baru)?\s*(.*)$/i.exec(text)
  if(recurring||creation){
-  let tail=(recurring??creation)![1].replace(/\s+(?:ya|dong|deh)$/i,'').trim()
+  let tail=(recurring??creation)![1].replace(/\s+(?:ya|dong|deh)$/i,'').trim()\n  // Accept natural title labels without storing the label as part of the task name.\n  tail=tail.replace(/^(?:judul(?:nya)?|nama(?:nya)?)\s*(?::|adalah)?\s*/i,'').trim()
   const dates=!recurring?/^(.*?)\s+mulai\s+(.+?)\s+(?:tenggat|deadline|sampai)\s+(.+)$/i.exec(tail):null
   if(dates)tail=dates[1]
   const split=/^(.*?)\s*\buntuk\s+(.+)$/i.exec(tail)
