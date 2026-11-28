@@ -24,6 +24,10 @@ describe('ordinary Indonesian conversations',()=>{
   expect(conversationPlan('karena pekerjaan dialihkan ke nata',draft)).toMatchObject({operation:'task_reassign',target:draft.target,data:{pic:'nata',alasan:'karena pekerjaan dialihkan ke nata'}})
   expect(conversationPlan('2',draft)).toMatchObject({data:{pic:'nata'}})
  })
+ it('splits one Indonesian start-to-deadline answer into both task date fields',()=>{
+  const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet with audreyy'}}}
+  expect(conversationPlan('Besok Senin jam 4.30 sore sampai jam 7 sore',draft)).toMatchObject({operation:'task_create',data:{judul:'Meet with audreyy',mulai:'Besok Senin jam 4.30 sore',tenggat:'Besok Senin jam 7 sore'}})
+ })
  it('accepts ordinary recurrence answers and numbered field options',()=>{
   const draft:GuidedDraft={operation:'template_create',payload:{guided:true,field:'frekuensi',data:{judul:'Rekon'},options:[{label:'Mingguan',value:'weekly'},{label:'Bulanan',value:'monthly'}]}}
   expect(conversationPlan('1',draft)).toMatchObject({data:{frekuensi:'weekly'}})
