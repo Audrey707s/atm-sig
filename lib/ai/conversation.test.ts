@@ -11,7 +11,7 @@ describe('ordinary Indonesian conversations',()=>{
   ['ganti PIC-nya menjadi nata',{operation:'task_reassign',context:true,data:{pic:'nata'}}],
   ['loh ganti PIC-nya ke "nata"',{operation:'task_reassign',context:true,data:{pic:'nata'}}],
   ['buatkan tugas berulang untuk Audrey',{operation:'template_create',data:{pic:'Audrey'}}],
-  ['buatkan tugas untuk nata ya',{operation:'task_create',data:{pic:'nata'}}],
+  ['buatkan tugas untuk nata ya',{operation:'task_create',data:{pic:'nata'}}],\n  ['Buat task baru judulnya meet Senin sore',{operation:'task_create',data:{judul:'meet Senin sore'}}],\n  ['buat tugas judul: Rapat koordinasi',{operation:'task_create',data:{judul:'Rapat koordinasi'}}],
   ['tugas saya apa saja',{kind:'read',mode:'mine'}],
   ['undur tenggat tugas "rekonsiliasi" ke besok jam 4 sore karena masih diperiksa',{operation:'task_deadline',target:'rekonsiliasi',data:{tenggat:'besok jam 4 sore',alasan:'masih diperiksa'}}],
  ] as const)('understands %s without model inference',(message,expected)=>expect(spokenPlan(message)).toMatchObject(expected))
