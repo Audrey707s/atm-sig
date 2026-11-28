@@ -30,7 +30,14 @@ export async function requestAgent(turn:Turn,message:string,token?:string,histor
    return requestLegacyAssistant(trusted,message,token,history,filled)
   }
  }
- // Task creation must enter the backend's durable guided-draft flow immediately.\n // Do not ask the model to reconstruct required fields on every WhatsApp turn.\n const explicitCreation=conversationPlan(message)\n if(explicitCreation?.kind==='propose'&&explicitCreation.operation==='task_create'){\n  trusted.agent!.model='deterministic-task-create'\n  return requestLegacyAssistant(trusted,message,token,history,explicitCreation)\n }\n if(incompleteAdditiveRequest(message,memory)){trusted.agent!.model='deterministic-clarification';return dispatch(trusted,'reply',{message:memory.activePIC?`Apa yang ingin dilakukan untuk ${memory.activePIC}? Tindakannya belum disebutkan; belum ada perubahan.`:'Apa yang ingin dilakukan, dan untuk siapa? Belum ada perubahan.'})}
+ // Task creation must enter the backend's durable guided-draft flow immediately.
+ // Do not ask the model to reconstruct required fields on every WhatsApp turn.
+ const explicitCreation=conversationPlan(message)
+ if(explicitCreation?.kind==='propose'&&explicitCreation.operation==='task_create'){
+  trusted.agent!.model='deterministic-task-create'
+  return requestLegacyAssistant(trusted,message,token,history,explicitCreation)
+ }
+ if(incompleteAdditiveRequest(message,memory)){trusted.agent!.model='deterministic-clarification';return dispatch(trusted,'reply',{message:memory.activePIC?`Apa yang ingin dilakukan untuk ${memory.activePIC}? Tindakannya belum disebutkan; belum ada perubahan.`:'Apa yang ingin dilakukan, dan untuk siapa? Belum ada perubahan.'})}
  const contextRead=contextualTaskRead(message,memory)
  if(contextRead){trusted.agent!.model='deterministic-context';return requestLegacyAssistant(trusted,message,token,history,contextRead)}
  if(!modelConfigured())return requestLegacyAssistant(trusted,message,token,history)
