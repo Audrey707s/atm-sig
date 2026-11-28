@@ -17,7 +17,7 @@ it('passes the raw everyday utterance to the planner and only verified resolutio
  expect(m.plan).toHaveBeenCalledWith(text,6,catalog,expect.anything(),expect.anything())
  expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({lease:'lease',input:50})}),text,undefined,undefined,expect.objectContaining({target:'task-a',exact:true,pic:'Nata'}))
 })
-it('does not plan or execute a finalized replay',async()=>{
+it.each(['web','whatsapp'] as const)('routes explicit task creation into a durable guided draft on %s',async channel=>{\n const text='Buat task baru judulnya meet Senin sore'\n await requestAgent({...turn,channel},text)\n expect(m.plan).not.toHaveBeenCalled()\n expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-task-create'})}),text,undefined,undefined,expect.objectContaining({kind:'propose',operation:'task_create',data:{judul:'meet Senin sore'}}))\n})\nit('does not plan or execute a finalized replay',async()=>{
  m.rpc.mockResolvedValueOnce({data:{cached:{ok:true,message:'verified result'}},error:null})
  expect(await requestAgent(turn,'ulang')).toEqual({ok:true,message:'verified result',duplicate:true})
  expect(m.plan).not.toHaveBeenCalled();expect(m.legacy).not.toHaveBeenCalled()
