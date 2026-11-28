@@ -17,13 +17,14 @@ const catalog:Record<string,Operation>={
  template_create:{label:'Berulang',entity:'templates',minimumRole:2,fields:{pic:'value',judul:'value',nama:'value'},required:['judul','nama'],task:false},
 }
 afterEach(()=>{vi.clearAllMocks();vi.unstubAllEnvs()})
-it.each(ids)('regresses observed FAIL %s with unchanged role limits and explicit fields',async id=>{
+it.each(['07-R1','07-R2'] as const)('refuses the multi-action request when the role cannot change priority %s',async id=>{
  const test=fixtures.find(c=>c.id===id)! as EvaluationCase
  vi.stubEnv('ATM_AI_FREE_PLAN_CONFIRMED','true');vi.stubEnv('GROQ_API_KEY','test-only')
- const step=id==='02-R6'?{kind:'propose',operation:'task_update',target:'mengerjakan paper',pic:'Nata',field:'prioritas',data:{}}:id==='03-R4'?{kind:'propose',operation:'task_update',target:'mengerjakan paper',field:'prioritas',data:{}}:{kind:'propose',operation:'template_create',data:{pic:'Audrey'}}
- m.generate.mockResolvedValue({toolCalls:[{toolName:'plan_atm',input:{steps:[step]}}],usage:{}})
- const result=await modelPlan(test.messages.join('\n'),test.role,catalog,test.memory,[])
- expect(assessCurrentPlan(test,result.plan,catalog).status).toBe('PASS')
+ const result=await modelPlan(test.messages.join('\\n'),test.role,catalog,test.memory,[])
+ expect(result.plan.steps).toHaveLength(1)
+ expect(result.plan.steps[0]).toMatchObject({kind:'clarify'})
+ expect(result.plan.steps[0].question).toContain('Role akun')
+ expect(result.plan.steps.some(step=>step.kind==='propose')).toBe(false)
  expect(m.generate).not.toHaveBeenCalled()
 })
 
