@@ -20,6 +20,7 @@ export async function modelPlan(message:string,level:number,catalog:Record<strin
    {kind:'propose',operation:'task_update',target:priorityComment[1].trim(),data:{prioritas:priorityComment[2].toLowerCase()}},
    {kind:'propose',operation:'task_comment',target:priorityComment[1].trim(),data:{komentar:priorityComment[3].trim()}}
   ]
+  if(steps.some(step=>!Object.hasOwn(allowed,step.operation??'')))return {plan:{steps:[{kind:'clarify',question:'Role akun Anda tidak memiliki izin untuk mengubah prioritas sekaligus menambahkan komentar pada tugas tersebut.'}]},usage:{input:0,output:0},model:'policy-guard'}
   const plan=validateAgentPlan({steps},level,catalog,message)
   return {plan,usage:{input:0,output:0},model:'deterministic-intent'}
  }
