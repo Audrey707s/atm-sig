@@ -20,7 +20,7 @@ afterEach(()=>{vi.clearAllMocks();vi.unstubAllEnvs()})
 it.each(['07-R1','07-R2'] as const)('refuses the multi-action request when the role cannot change priority %s',async id=>{
  const test=fixtures.find(c=>c.id===id)! as EvaluationCase
  vi.stubEnv('ATM_AI_FREE_PLAN_CONFIRMED','true');vi.stubEnv('GROQ_API_KEY','test-only')
- const result=await modelPlan(test.messages.join('\\n'),test.role,catalog,test.memory,[])
+ const result=await modelPlan(test.messages.join('\n'),test.role,catalog,test.memory,[])
  expect(result.plan.steps).toHaveLength(1)
  expect(result.plan.steps[0]).toMatchObject({kind:'clarify'})
  expect(result.plan.steps[0].question).toContain('Role akun')
