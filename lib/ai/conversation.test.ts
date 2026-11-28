@@ -28,6 +28,11 @@ describe('ordinary Indonesian conversations',()=>{
   const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet with audreyy'}}}
   expect(conversationPlan('Besok Senin jam 4.30 sore sampai jam 7 sore',draft)).toMatchObject({operation:'task_create',data:{judul:'Meet with audreyy',mulai:'Besok Senin jam 4.30 sore',tenggat:'Besok Senin jam 7 sore'}})
  })
+ it('accepts 24-hour time-first date answers and does not treat yes as a date',()=>{
+  const draft:GuidedDraft={operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet Pak Huda'}}}
+  expect(conversationPlan('jam 13.00 besok Senin',draft)).toMatchObject({data:{judul:'Meet Pak Huda',mulai:'jam 13.00 besok Senin'}})
+  expect(conversationPlan('IYAAAA',draft)).toMatchObject({data:{judul:'Meet Pak Huda'}})
+ })
  it('accepts ordinary recurrence answers and numbered field options',()=>{
   const draft:GuidedDraft={operation:'template_create',payload:{guided:true,field:'frekuensi',data:{judul:'Rekon'},options:[{label:'Mingguan',value:'weekly'},{label:'Bulanan',value:'monthly'}]}}
   expect(conversationPlan('1',draft)).toMatchObject({data:{frekuensi:'weekly'}})
