@@ -23,6 +23,12 @@ it.each(['web','whatsapp'] as const)('routes explicit task creation into a durab
  expect(m.plan).not.toHaveBeenCalled()
  expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-task-create'})}),text,undefined,undefined,expect.objectContaining({kind:'propose',operation:'task_create',data:{judul:'meet Senin sore'}}))
 })
+it('uses the last assistant-suggested date when the user confirms a guided task field',async()=>{
+ m.rpc.mockResolvedValueOnce({data:{lease:'lease',memory:{draft:{operation:'task_create',payload:{guided:true,field:'mulai',data:{judul:'Meet Pak Huda'}}},recent:[{role:'assistant',text:'Apakah Anda ingin membuat tugas baru dengan waktu mulai jam 13.00 besok Senin?'}]}},error:null})
+ await requestAgent({...turn,channel:'whatsapp'},'IYAAAA')
+ expect(m.plan).not.toHaveBeenCalled()
+ expect(m.legacy).toHaveBeenCalledWith(expect.objectContaining({agent:expect.objectContaining({model:'deterministic-task-date-confirmation'})}),'IYAAAA',undefined,undefined,expect.objectContaining({operation:'task_create',data:{judul:'Meet Pak Huda',mulai:'jam 13.00 besok Senin'}}))
+})
 it('does not plan or execute a finalized replay',async()=>{
  m.rpc.mockResolvedValueOnce({data:{cached:{ok:true,message:'verified result'}},error:null})
  expect(await requestAgent(turn,'ulang')).toEqual({ok:true,message:'verified result',duplicate:true})
