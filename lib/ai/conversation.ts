@@ -23,7 +23,9 @@ export function spokenPlan(message:string):Plan|null {
  const recurring=/^(?:buat(?:kan)?|tambah(?:kan)?)\s+(?:tugas|task)\s+(?:berulang|rutin|recurring)\s*(.*)$/i.exec(text)
  const creation=/^(?:buat(?:kan)?|tambah(?:kan)?)\s+(?:tugas|task)(?:\s+baru)?\s*(.*)$/i.exec(text)
  if(recurring||creation){
-  let tail=(recurring??creation)![1].replace(/\s+(?:ya|dong|deh)$/i,'').trim()\n  // Accept natural title labels without storing the label as part of the task name.\n  tail=tail.replace(/^(?:judul(?:nya)?|nama(?:nya)?)\s*(?::|adalah)?\s*/i,'').trim()
+  let tail=(recurring??creation)![1].replace(/\s+(?:ya|dong|deh)$/i,'').trim()
+  // Accept natural title labels without storing the label as part of the task name.
+  tail=tail.replace(/^(?:judul(?:nya)?|nama(?:nya)?)\s*(?::|adalah)?\s*/i,'').trim()
   const dates=!recurring?/^(.*?)\s+mulai\s+(.+?)\s+(?:tenggat|deadline|sampai)\s+(.+)$/i.exec(tail):null
   if(dates)tail=dates[1]
   const split=/^(.*?)\s*\buntuk\s+(.+)$/i.exec(tail)
@@ -68,7 +70,15 @@ function answer(field:string,message:string,draft:GuidedDraft):Record<string,str
  const option=/^(?:pilih\s+)?([1-9]\d?)$/i.exec(text)
  const chosen=option?options[Number(option[1])-1]:options.find(o=>o.label.toLowerCase()===text.toLowerCase()||o.value.toLowerCase()===text.toLowerCase())
  if(chosen)return {[field]:chosen.value}
- if(field==='mulai'&&draft.operation==='task_create'){\n  const range=/^(.*?)\\s+(?:sampai|hingga|s\\/d|sd)\\s+(?:jam|pukul)\\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\\s*(pagi|siang|sore|malam)?$/i.exec(text)\n  if(range){\n   const datePart=range[1].replace(/\\s+(?:jam|pukul)\\s+[0-9]{1,2}(?:[:.][0-9]{2})?\\s*(?:pagi|siang|sore|malam)?$/i,'').trim()\n   const endTime=`jam ${range[2]}${range[3]?'.'+range[3]:''}${range[4]?' '+range[4]:''}`\n   return {mulai:range[1].trim(),tenggat:`${datePart} ${endTime}`.trim()}\n  }\n }\n if(field==='update'){
+ if(field==='mulai'&&draft.operation==='task_create'){
+  const range=/^(.*?)\\s+(?:sampai|hingga|s\\/d|sd)\\s+(?:jam|pukul)\\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\\s*(pagi|siang|sore|malam)?$/i.exec(text)
+  if(range){
+   const datePart=range[1].replace(/\\s+(?:jam|pukul)\\s+[0-9]{1,2}(?:[:.][0-9]{2})?\\s*(?:pagi|siang|sore|malam)?$/i,'').trim()
+   const endTime=`jam ${range[2]}${range[3]?'.'+range[3]:''}${range[4]?' '+range[4]:''}`
+   return {mulai:range[1].trim(),tenggat:`${datePart} ${endTime}`.trim()}
+  }
+ }
+ if(field==='update'){
   const patch=/^(judul|nama|status|prioritas|mulai|tenggat|pic|kategori|seksi|aktif|tipe|induk|frekuensi|hari)(?:-?nya)?(?:\s+(?:jadi|menjadi|ke|adalah))?\s+(.+)$/i.exec(text)
   return patch?{[patch[1].toLowerCase()]:normalizeTaskReference(patch[2]).text}:{}
  }
@@ -101,7 +111,8 @@ export function conversationPlan(message:string,draft?:GuidedDraft|null):Plan|nu
  const data=draft.payload.data??{},field=draft.payload.field??''
  const intentField=draft.payload.intentField??(field==='update'||field==='target'?undefined:field)
  if(spoken&&spoken.kind!=='propose'&&!/^(?:lihat|liat|buka|bukain|cek|cari|carikan|tampilkan|tunjukkan|tunjukin|menu|bantuan|cara|bagaimana|gimana)\b|^(?:tugas|task)\s+(?:saya|aku|tim)\b/i.test(clean(message)))spoken=null
- if(draft.operation.startsWith('task_')&&/^(?:judul|nama(?: tugas| task)?|pic(?:-?nya)?)\s*:/i.test(message)&&/[,;\n]\s*(?:pic|penanggung jawab|judul|nama)/i.test(message))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
+ if(draft.operation.startsWith('task_')&&/^(?:judul|nama(?: tugas| task)?|pic(?:-?nya)?)\s*:/i.test(message)&&/[,;
+]\s*(?:pic|penanggung jawab|judul|nama)/i.test(message))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
  const reference=/^(?:tugas|task)(?:\s+berjudul)?\s+(.+)$/i.exec(clean(message))
  if(reference&&['task_create','template_create'].includes(draft.operation)&&field==='judul'){const title=ref(message);return {kind:'propose',operation:draft.operation,data:{...data,judul:title.target,...(title.pic?{pic:title.pic}:{})}}}
  if(reference&&spoken?.kind!=='propose'&&(field==='target'||/berjudul|[\"“”']/i.test(message)))return {kind:'propose',operation:draft.operation,field:intentField,...ref(message),data}
