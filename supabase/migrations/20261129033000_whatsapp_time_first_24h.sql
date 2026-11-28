@@ -16,6 +16,7 @@ declare
  current_dow integer;
  has_besok boolean:=false;
  weekday_text text;
+ meridiem text;
 begin
  value:=regexp_replace(value,'^(mulai|tenggat|deadline|tanggal|mulainya|tenggatnya)(\s+tanggal)?\s+','','i');
  value:=regexp_replace(value,'\s+wib$','','i');
@@ -26,17 +27,17 @@ begin
  -- Accept both "besok jam 13.00" and "jam 13.00 besok Senin".
  m:=regexp_match(value,'^(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?\s+(.+)$');
  if m is not null then
-  hour:=m[1]::integer; minute:=coalesce(m[2],'0')::integer; date_text:=btrim(m[4]);
+  hour:=m[1]::integer; minute:=coalesce(m[2],'0')::integer; meridiem:=m[3]; date_text:=btrim(m[4]);
  else
   m:=regexp_match(value,'^(.*?)\s+(?:jam|pukul)\s*([0-9]{1,2})(?:[:.]([0-9]{2}))?\s*(pagi|siang|sore|malam)?$');
   if m is null then return null; end if;
-  date_text:=btrim(m[1]); hour:=m[2]::integer; minute:=coalesce(m[3],'0')::integer;
+  date_text:=btrim(m[1]); hour:=m[2]::integer; minute:=coalesce(m[3],'0')::integer; meridiem:=m[4];
  end if;
  if hour not between 0 and 23 or minute not between 0 and 59 then return null; end if;
- if m[4] is not null and m[4] in ('pagi','siang','sore','malam') then
+ if meridiem is not null and meridiem in ('pagi','siang','sore','malam') then
   if hour>12 then return null; end if;
-  if m[4]='pagi' and hour=12 then hour:=0;
-  elsif m[4] in ('siang','sore','malam') and hour<12 then hour:=hour+12;
+  if meridiem='pagi' and hour=12 then hour:=0;
+  elsif meridiem in ('siang','sore','malam') and hour<12 then hour:=hour+12;
   end if;
  elsif hour between 1 and 11 then
   -- A 1–11 hour without an AM/PM marker is ambiguous.
