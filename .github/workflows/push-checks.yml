@@ -26,6 +26,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Unit tests
         run: npm test
+      - name: WhatsApp natural date and guided task regression
+        run: node scripts/check-whatsapp-dates.mjs
       - name: Isolated database migration and RLS regression
         run: node scripts/check-r02-db.mjs
       - name: Reminder and recurring-template SQL regression
